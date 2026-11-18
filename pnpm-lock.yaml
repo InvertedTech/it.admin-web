@@ -29,8 +29,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(react@19.1.0)
       '@inverted-tech/fragments':
-        specifier: ^0.16.0
-        version: 0.16.0
+        specifier: ^0.19.0
+        version: 0.19.0
       '@lexical/html':
         specifier: ^0.40.0
         version: 0.40.0
@@ -494,8 +494,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@inverted-tech/fragments@0.16.0':
-    resolution: {integrity: sha512-pftDxRYNPW/RC6B+aOvkW01vYxzTGJJuOB09F/P1MghlND+3clRkJt/Pcj4CgApBTqeVwMkaSarLdY54S/MxUg==}
+  '@inverted-tech/fragments@0.19.0':
+    resolution: {integrity: sha512-qY3lwnrUVHwv5lo2NimZExLuun4F2CcI6LWlzHMnpMUIO4mgdSEL9854ywXyESmO0SO8ho02pSimIsQOt6YHog==}
 
   '@isaacs/fs-minipass@4.0.1':
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
@@ -2616,7 +2616,7 @@ snapshots:
   '@img/sharp-win32-x64@0.34.4':
     optional: true
 
-  '@inverted-tech/fragments@0.16.0':
+  '@inverted-tech/fragments@0.19.0':
     dependencies:
       '@bufbuild/protobuf': 2.10.0
       '@bufbuild/protovalidate': 1.2.0(@bufbuild/protobuf@2.10.0)

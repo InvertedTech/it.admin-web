@@ -1,7 +1,7 @@
 import { SubscriptionKpis } from '@inverted-tech/fragments/Dashboard';
 import {
 	CentsComparisonCard,
-	CentsSeriesLineCard,
+	// CentsSeriesLineCard,
 	CountComparisonCard,
 	NewAndCanceledSeriesBarCard,
 } from './metric-card';
@@ -52,6 +52,7 @@ export function SubscriptionsKpis({ kpis }: { kpis: SubscriptionKpis }) {
 					canceledSeries={kpis.CanceledSubscriptionsSeries}
 					className='w-full h-[320px]'
 				/>
+				{/* Superseded by the Paid Subscriptions chart; commented out pending confirmation it's no longer needed.
 				<CentsSeriesLineCard
 					title='Total Revenue'
 					//@ts-ignore
@@ -59,6 +60,7 @@ export function SubscriptionsKpis({ kpis }: { kpis: SubscriptionKpis }) {
 					currency='USD'
 					className='w-full h-[320px]'
 				/>
+				*/}
 			</div>
 		</div>
 	);

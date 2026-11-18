@@ -1,13 +1,15 @@
 'use server';
 
-import { getKpis } from '@/app/actions/dashboard';
+import { getKpis, getPaidSubscriptions } from '@/app/actions/dashboard';
 import { ContentKpisCards } from './content-kpis';
 import { SubscriptionsKpis } from './subscriptions-kpis';
 import { UsersKpis } from './users-kpis';
+import { PaidSubscriptionsCard } from './paid-subscriptions-card';
 import { Separator } from '../ui/separator';
 
 export default async function DashboardServer() {
-	const { Users, Subscriptions, Content } = await getKpis();
+	const [{ Users, Subscriptions, Content }, paidSubscriptions] =
+		await Promise.all([getKpis(), getPaidSubscriptions()]);
 	// console.log(Subscriptions);
 	return (
 		<>
@@ -28,6 +30,14 @@ export default async function DashboardServer() {
 					<SubscriptionsKpis kpis={Subscriptions} />
 				</div>
 			)}
+			<div>
+				<h2>Paid Subscriptions</h2>
+				<Separator className='my-3' />
+				<PaidSubscriptionsCard
+					initialReport={paidSubscriptions}
+					className='w-full max-w-(--breakpoint-2xl) mx-auto bg-gradient-to-t from-primary/5 to-card dark:bg-card shadow-xs'
+				/>
+			</div>
 
 			{Content && (
 				<div>
