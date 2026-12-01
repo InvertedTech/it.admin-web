@@ -80,6 +80,26 @@ function asNumber(value: bigint | number | string | undefined): number {
 	return value ?? 0;
 }
 
+// Label a monthly bucket from its BucketStart (UTC). Falls back to counting back
+// from the current month when the API omits the timestamp.
+function seriesMonthLabel(
+	bucketStart: unknown,
+	index: number,
+	length: number,
+): string {
+	let date: Date | null = null;
+	if (typeof bucketStart === 'string') date = new Date(bucketStart);
+	else if (bucketStart && typeof bucketStart === 'object' && 'seconds' in bucketStart)
+		date = new Date(asNumber((bucketStart as { seconds: bigint | string }).seconds) * 1000);
+	if (!date || Number.isNaN(date.getTime())) {
+		date = new Date();
+		date.setUTCDate(1);
+		date.setUTCMonth(date.getUTCMonth() - (length - 1 - index));
+	}
+	const monthShort = date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+	return `${monthShort} '${String(date.getUTCFullYear()).slice(-2)}`;
+}
+
 function getTrend(percentageChange: number): Trend {
 	return percentageChange >= 0 ? 'up' : 'down';
 }
@@ -426,17 +446,8 @@ export function NewAndCanceledSeriesBarCard({
 	className,
 }: NewAndCanceledSeriesBarCardProps) {
 	const chartData = newSeries.map((point, index) => {
-		const monthsAgo = newSeries.length - 1 - index;
-		const date = new Date();
-		date.setMonth(date.getMonth() - monthsAgo);
-		date.setDate(1);
-
-		const monthShort = date.toLocaleString('en-US', { month: 'short' });
-		const yearShort = date.getFullYear().toString().slice(-2);
-		const label = `${monthShort} '${yearShort}`;
-
 		return {
-			month: label,
+			month: seriesMonthLabel(point.BucketStart, index, newSeries.length),
 			new: asNumber(point.Value),
 			canceled: asNumber(canceledSeries[index]?.Value ?? 0),
 		};

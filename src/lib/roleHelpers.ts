@@ -95,6 +95,10 @@ export const canManageMembers = (roles: string[]) =>
 export const canManageSubscriptions = (roles: string[]) =>
 	isSubscriptionManagerOrHigher(roles);
 
+/** Member-level dashboard data (member list, member history, Excel exports): admin, owner and service only. */
+export const canViewMemberData = (roles: string[]) =>
+	hasAnyRole(roles, ROLE_OWNER, ROLE_ADMIN, ROLE_SERVICE);
+
 export default {
 	hasRole,
 	hasAnyRole,
@@ -122,4 +126,5 @@ export default {
 	canModerateEvent,
 	canManageMembers,
 	canManageSubscriptions,
+	canViewMemberData,
 };

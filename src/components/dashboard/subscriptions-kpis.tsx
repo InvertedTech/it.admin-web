@@ -15,31 +15,31 @@ export function SubscriptionsKpis({ kpis }: { kpis: SubscriptionKpis }) {
 					title='Active Subscriptions'
 					metric={kpis?.ActiveSubscriptions}
 					previousLabel='Previous Active Subscriptions'
-					className='h-name'
+					className='h-full'
 				/>
 				<CountComparisonCard
 					title='New Subscriptions'
 					metric={kpis?.NewSubscriptions}
 					previousLabel='Previous New Subscriptions'
-					className='h-name'
+					className='h-full'
 				/>
 				<CountComparisonCard
 					title='Canceled Subscriptions'
 					metric={kpis?.CanceledSubscriptions}
 					previousLabel='Previous Canceled Subscriptions'
-					className='h-name'
+					className='h-full'
 				/>
 				<CentsComparisonCard
 					title='New Subscription Revenue'
 					metric={kpis?.NewSubscriptionRevenue}
 					previousLabel='Previous New Subscription Revenue'
-					className='h-name'
+					className='h-full'
 				/>
 				<CentsComparisonCard
 					title='Total Revenue'
 					metric={kpis?.TotalSubscriptionRevenue}
 					previousLabel='Previous Total Revenue'
-					className='h-name'
+					className='h-full'
 				/>
 			</div>
 

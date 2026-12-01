@@ -10,7 +10,9 @@ import {
 } from '@inverted-tech/fragments/Dashboard';
 import { apiClient } from '@/lib/apiBase';
 
-export async function getKpis() {
+export type KpisResult = { kpis: GetKpisResponse; error?: string };
+
+export async function getKpis(): Promise<KpisResult> {
 	try {
 		const res = await apiClient.call<GetKpisResponse>(
 			apiClient.endpoints.dashboard.getDashboard,
@@ -22,19 +24,23 @@ export async function getKpis() {
 			},
 		);
 
-		return res;
+		return { kpis: res };
 	} catch (error) {
 		console.error('Error Getting KPIS: ', error);
-		return create(GetKpisResponseSchema);
+		return {
+			kpis: create(GetKpisResponseSchema),
+			error: error instanceof Error ? error.message : 'Unknown error',
+		};
 	}
 }
 
-const PAID_SUBSCRIPTIONS_RANGE_PARAM: Record<DashboardRange, string> = {
+const PAID_SUBSCRIPTIONS_RANGE_PARAM: Partial<Record<DashboardRange, string>> = {
 	[DashboardRange.UNSPECIFIED]: 'DASHBOARD_RANGE_LAST_30_DAYS',
 	[DashboardRange.LAST_30_DAYS]: 'DASHBOARD_RANGE_LAST_30_DAYS',
 	[DashboardRange.LAST_3_MONTHS]: 'DASHBOARD_RANGE_LAST_3_MONTHS',
 	[DashboardRange.LAST_6_MONTHS]: 'DASHBOARD_RANGE_LAST_6_MONTHS',
 	[DashboardRange.LAST_1_YEAR]: 'DASHBOARD_RANGE_LAST_1_YEAR',
+	[DashboardRange.ALL_TIME]: 'DASHBOARD_RANGE_ALL_TIME',
 };
 
 export async function getPaidSubscriptions(
@@ -42,8 +48,7 @@ export async function getPaidSubscriptions(
 ): Promise<PaidSubscriptionsReport | undefined> {
 	try {
 		const param =
-			PAID_SUBSCRIPTIONS_RANGE_PARAM[range] ??
-			PAID_SUBSCRIPTIONS_RANGE_PARAM[DashboardRange.LAST_30_DAYS];
+			PAID_SUBSCRIPTIONS_RANGE_PARAM[range] ?? 'DASHBOARD_RANGE_LAST_30_DAYS';
 		const res = await apiClient.call<GetPaidSubscriptionsResponse>(
 			`${apiClient.endpoints.dashboard.getDashboard}/paid-subscriptions?Range=${param}`,
 			{

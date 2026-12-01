@@ -21,6 +21,7 @@ import {
 import {
 	Bell,
 	BookLockIcon,
+	ListIcon,
 	BriefcaseBusiness,
 	CreditCard,
 	FileText,
@@ -41,6 +42,7 @@ import {
 	isAdminOrHigher,
 	isMemberManagerOrHigher,
 	isOwner,
+	canViewMemberData,
 } from '@/lib/roleHelpers';
 
 const data = {
@@ -83,6 +85,11 @@ const data = {
 		// 		},
 		// 	],
 		// },
+		{
+			title: 'Member List',
+			icon: ListIcon,
+			url: '/membership/members',
+		},
 		{
 			title: 'Members',
 			icon: UserIcon,
@@ -183,6 +190,8 @@ export function AppSidebar({
 					return isWriterOrHigher(roles);
 				case '/users':
 					return isMemberManagerOrHigher(roles);
+				case '/membership/members':
+					return canViewMemberData(roles);
 				case '/settings':
 					return isAdminOrHigher(roles);
 				case '/audit-log':
