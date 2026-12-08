@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireApiBase } from '@/lib/apiBase';
+import { authHeaders } from '@/lib/cookies';
 import { create, toJsonString } from '@bufbuild/protobuf';
 import { DeleteContentRequestSchema } from '@inverted-tech/fragments/Content';
 
@@ -13,6 +14,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authHeaders()),
       },
       body: toJsonString(DeleteContentRequestSchema as any, msg as any),
     });

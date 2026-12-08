@@ -223,9 +223,19 @@ export async function adminGetContent(contentId: string) {
 			return create(GetContentAdminResponseSchema);
 		}
 
-		const body: GetContentAdminResponse = await res.json();
+		const body: GetContentAdminResponse & { HttpStatus?: number } = await res
+			.json()
+			.catch(() => create(GetContentAdminResponseSchema));
+		if (!res.ok || !body?.Record) {
+			console.error('[adminGetContent] no record', {
+				contentId,
+				status: res.status,
+			});
+			body.HttpStatus = res.status;
+		}
 		return body;
 	} catch (error) {
+		console.error('[adminGetContent] error', { contentId, error });
 		return create(GetContentAdminResponseSchema);
 	}
 }
@@ -271,6 +281,15 @@ export async function publishContent(req: PublishContentRequest) {
 		} catch (e) {
 			console.error('[publishContent] failed to parse response JSON', e);
 			body = create(PublishContentResponseSchema);
+		}
+
+		if (!res.ok && !(body as any)?.Error?.Message) {
+			return create(PublishContentResponseSchema, {
+				Error: create(APIErrorSchema, {
+					Reason: APIErrorReason.ERROR_REASON_PROVIDER_ERROR,
+					Message: `Server returned HTTP ${status}`,
+				}),
+			});
 		}
 
 		return body;

@@ -32,10 +32,10 @@ const VideoContentPublicDataFields = withFieldGroup({
 					children={(field) => <field.BooleanField label="Livestream?" />}
 				/>
 				<group.AppField name="RumbleVideoId">
-					{(field) => <field.RumbleLinkField label={'Rumble Url'} />}
+					{(field) => <field.RumbleLinkField label={'Rumble Video'} />}
 				</group.AppField>
 				<group.AppField name="YoutubeVideoId">
-					{(field) => <field.YoutubeLinkField label={'Youtube Url'} />}
+					{(field) => <field.YoutubeLinkField label={'YouTube Video'} />}
 				</group.AppField>
 				<group.AppField name="HtmlBody">
 					{(field) => <field.RichTextField label={'Body'} />}

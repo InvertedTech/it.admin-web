@@ -10,10 +10,17 @@ import { Input } from '@/components/ui/input';
 import { Rss } from 'lucide-react';
 import { normalizeFieldErrors } from '@/hooks/use-proto-validation';
 import { matchFieldErrors } from './utils';
+import { parseRumbleVideoId } from '@/lib/video-ids';
 
 export function RumbleLinkField({ label }: { label?: React.ReactNode }) {
 	const field = useFieldContext<string | undefined>();
 	const form = useFormContext();
+	const [warning, setWarning] = React.useState<string | undefined>();
+	const normalize = (raw: string) => {
+		const parsed = parseRumbleVideoId(raw);
+		setWarning(parsed.warning);
+		if (parsed.id !== (field.state.value ?? '')) field.handleChange(parsed.id);
+	};
 
 	return (
 		<form.Subscribe
@@ -48,7 +55,7 @@ export function RumbleLinkField({ label }: { label?: React.ReactNode }) {
 				return (
 					<UIField data-invalid={isInvalid}>
 						<FieldLabel htmlFor={field.name}>
-							{label ?? 'Rumble Link'}
+							{label ?? 'Rumble Video'}
 						</FieldLabel>
 						<div className='relative flex items-center'>
 							<Rss className='absolute left-3 h-4 w-4 text-muted-foreground' />
@@ -56,20 +63,38 @@ export function RumbleLinkField({ label }: { label?: React.ReactNode }) {
 								id={field.name}
 								name={field.name}
 								type='text'
-								placeholder='https://rumble.com/embed/vxxxxxx/'
+								placeholder='https://rumble.com/embed/v5xxxxx/ or v5xxxxx'
 								value={currentVal}
 								onChange={(e) => {
+									setWarning(undefined);
 									field.handleChange(e.target.value);
 								}}
-								onBlur={field.handleBlur}
+								onPaste={(e) => {
+									const text = e.clipboardData.getData('text');
+									if (!text) return;
+									e.preventDefault();
+									normalize(text);
+								}}
+								onBlur={() => {
+									normalize(field.state.value ?? '');
+									field.handleBlur();
+								}}
 								aria-invalid={isInvalid}
 								className='pl-9'
 							/>
 						</div>
+						<p className='text-xs text-muted-foreground mt-1'>
+							Paste the embed link from Rumble (Share → Embed) or the embed ID.
+						</p>
 						{isInvalid && <FieldError errors={errors} />}
-						{currentVal && (
+						{warning && (
+							<p className='text-xs text-amber-600 dark:text-amber-400 mt-1'>
+								{warning}
+							</p>
+						)}
+						{currentVal && !warning && (
 							<p className='text-xs text-muted-foreground mt-1'>
-								Value:{' '}
+								Video ID:{' '}
 								<span className='font-mono'>{currentVal}</span>
 							</p>
 						)}

@@ -41,7 +41,7 @@ export default async function ViewContentPage({
 	const res = await adminGetContent(contentId);
 	const record = (res as any)?.Record;
 	if (!record) {
-		return <ContentEmpty />;
+		return <ContentEmpty status={(res as any)?.HttpStatus} />;
 	}
 
 	const publicMeta = (record?.Public ?? {}) as any;

@@ -177,7 +177,7 @@ const ContentDetailsFields = withFieldGroup({
 						<group.AppField name='Title'>
 							{(f) => (
 								<div>
-									<f.TextField label={'Title'} />
+									<f.TextField label={'Title'} maxLength={200} />
 									<group.Subscribe
 										selector={(s: any) => ({
 											title: s?.values?.Title as string,
@@ -256,7 +256,7 @@ const ContentDetailsFields = withFieldGroup({
 							)}
 						</group.AppField>
 						<group.AppField name='Description'>
-							{(f) => <f.TextField label={'Description'} />}
+							{(f) => <f.TextField label={'Description'} maxLength={255} />}
 						</group.AppField>
 						<group.AppField name='Author'>
 							{() => (

@@ -14,10 +14,13 @@ export function TextField({
 	label,
 	description,
 	disabled,
+	maxLength,
 }: {
 	label?: React.ReactNode;
 	description?: React.ReactNode;
 	disabled?: boolean;
+	/** Shows a live character count against this limit (matches protovalidate max_len). */
+	maxLength?: number;
 }) {
 	const field = useFieldContext<string | undefined>();
 	const form = useFormContext();
@@ -49,6 +52,9 @@ export function TextField({
 				];
 				const errors = normalizeFieldErrors(combined as any) ?? [];
 				const isInvalid = errors.length > 0;
+				// Count code points, the same unit protovalidate's max_len uses.
+				const charCount = [...((field.state.value ?? '') as string)].length;
+				const overLimit = maxLength != null && charCount > maxLength;
 				return (
 					<UIField data-invalid={isInvalid}>
 						<FieldLabel htmlFor={field.name}>
@@ -64,8 +70,27 @@ export function TextField({
 							autoComplete='off'
 							disabled={disabled}
 						/>
-						{description && (
-							<FieldDescription>{description}</FieldDescription>
+						{(description || maxLength != null) && (
+							<div className='flex items-start justify-between gap-3'>
+								{description ? (
+									<FieldDescription>{description}</FieldDescription>
+								) : (
+									<span />
+								)}
+								{maxLength != null && (
+									<span
+										aria-live='polite'
+										className={[
+											'shrink-0 text-xs tabular-nums',
+											overLimit
+												? 'font-medium text-destructive'
+												: 'text-muted-foreground',
+										].join(' ')}
+									>
+										{charCount} / {maxLength}
+									</span>
+								)}
+							</div>
 						)}
 						{isInvalid && <FieldError errors={errors} />}
 					</UIField>

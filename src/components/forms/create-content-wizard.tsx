@@ -11,6 +11,7 @@ import {
 } from '@inverted-tech/fragments/Content';
 import { useProtoAppForm } from '@/hooks/use-proto-app-form';
 import { createContent } from '@/app/actions/content';
+import { isApiError } from '@/lib/apiError';
 import ContentPublicDataFieldGroups from './groups/content/content-public-data-field-groups';
 import ContentDetailsFields from './groups/content/content-details-fields';
 import {
@@ -53,15 +54,34 @@ export function CreateContentWizard({ onDone }: { onDone?: () => void }) {
 				ContentDataOneof: { case: 'Video', value: {} },
 			},
 		} as any,
-		onValidSubmit: async ({ value }) => {
+		onValidSubmit: async ({ value, formApi }) => {
 			const req = create(CreateContentRequestSchema, value);
 			const res = await createContent(req);
-			if (res.Record && res.Record.Public?.ContentID !== '') {
-				const id = res.Record.Public?.ContentID ?? null;
-				setCreatedContentId(id);
-				setNextStep('choice');
-				setPostSubmitOpen(true);
+			const err = (res as any)?.Error ?? (res as any)?.error;
+			if (isApiError(err)) {
+				const errorMessage =
+					err?.Message ??
+					err?.message ??
+					err?.Errors ??
+					err?.errors ??
+					(typeof err === 'string' ? err : undefined);
+				formApi.setErrorMap({
+					onSubmit: { form: errorMessage || 'Failed to create content' },
+				});
+				return;
 			}
+			const id = res.Record?.Public?.ContentID;
+			if (!id) {
+				formApi.setErrorMap({
+					onSubmit: {
+						form: 'The server did not return the new content. It may not have been saved.',
+					},
+				});
+				return;
+			}
+			setCreatedContentId(id);
+			setNextStep('choice');
+			setPostSubmitOpen(true);
 		},
 	});
 

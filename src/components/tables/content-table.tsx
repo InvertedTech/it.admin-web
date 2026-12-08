@@ -13,6 +13,18 @@ import {
 import { ArrowUpDown, MoreHorizontal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+
+/** POST to an admin content action route; throws with the backend's error message on failure. */
+async function postContentAction(contentId: string, action: string) {
+	const res = await fetch(`/api/admin/content/${contentId}/${action}`, {
+		method: 'POST',
+	});
+	const body: any = await res.json().catch(() => ({}));
+	const message =
+		body?.Error?.Message || body?.error || (!res.ok ? `HTTP ${res.status}` : '');
+	if (!res.ok || body?.Error?.Message) throw new Error(message);
+	return body;
+}
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { AnnounceContentForm } from '@/components/forms/announce-content-form';
 import { Button } from '@/components/ui/button';
@@ -250,48 +262,32 @@ function getColumns(
 
 				async function doPublish() {
 					try {
-						const res = await fetch(
-							`/api/admin/content/${r.ContentID}/publish`,
-							{
-								method: 'POST',
-							},
-						);
-						if (!res.ok) throw new Error('Request failed');
+						await postContentAction(r.ContentID, 'publish');
 						toast.success('Publish requested');
 						router.refresh();
-					} catch {
-						toast.error('Failed to publish');
+					} catch (e: any) {
+						toast.error(`Failed to publish: ${e?.message || 'unknown error'}`);
 					}
 				}
 
 				async function doUnpublish() {
 					try {
-						const res = await fetch(
-							`/api/admin/content/${r.ContentID}/unpublish`,
-							{ method: 'POST' },
-						);
-						if (!res.ok) throw new Error('Request failed');
+						await postContentAction(r.ContentID, 'unpublish');
 						toast.success('Unpublish requested');
 						router.refresh();
-					} catch {
-						toast.error('Failed to unpublish');
+					} catch (e: any) {
+						toast.error(`Failed to unpublish: ${e?.message || 'unknown error'}`);
 					}
 				}
 
 				async function doDelete() {
 					try {
 						if (!window.confirm('Delete this content?')) return;
-						const res = await fetch(
-							`/api/admin/content/${r.ContentID}/delete`,
-							{
-								method: 'POST',
-							},
-						);
-						if (!res.ok) throw new Error('Request failed');
+						await postContentAction(r.ContentID, 'delete');
 						toast.success('Delete requested');
 						router.refresh();
-					} catch {
-						toast.error('Failed to delete');
+					} catch (e: any) {
+						toast.error(`Failed to delete: ${e?.message || 'unknown error'}`);
 					}
 				}
 
@@ -330,15 +326,11 @@ function getColumns(
 										<DropdownMenuItem
 											onClick={async () => {
 												try {
-													const res = await fetch(
-														`/api/admin/content/${r.ContentID}/unannounce`,
-														{ method: 'POST' },
-													);
-													if (!res.ok) throw new Error('Request failed');
+													await postContentAction(r.ContentID, 'unannounce');
 													toast.success('Unannounce requested');
 													router.refresh();
-												} catch {
-													toast.error('Failed to unannounce');
+												} catch (e: any) {
+													toast.error(`Failed to unannounce: ${e?.message || 'unknown error'}`);
 												}
 											}}
 										>

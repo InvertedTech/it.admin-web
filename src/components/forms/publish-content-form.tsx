@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { publishContent } from '@/app/actions/content';
 import { PublishContentRequestSchema } from '@inverted-tech/fragments/Content';
 import { useAppForm } from '@/hooks/app-form';
+import { toast } from 'sonner';
 
 function formatMaybeTimestamp(value: any): string | undefined {
 	if (!value) return undefined;
@@ -54,13 +55,19 @@ export const PublishContentForm = React.forwardRef<
 		onSubmit: async ({ value }) => {
 			const req = create(PublishContentRequestSchema as any, value as any);
 			const res = await publishContent(req as any);
+			if (!res?.Record) {
+				const message =
+					(res as any)?.Error?.Message ||
+					'The server did not confirm the publish. Check the server logs for [publishContent].';
+				toast.error(`Failed to publish: ${message}`);
+				return;
+			}
+			toast.success('Content published');
 			try {
-				if (res?.Record) {
-					router.refresh();
-					onComplete?.({
-						when: formatMaybeTimestamp((value as any)?.PublishOnUTC),
-					});
-				}
+				router.refresh();
+				onComplete?.({
+					when: formatMaybeTimestamp((value as any)?.PublishOnUTC),
+				});
 			} catch {}
 		},
 	});
