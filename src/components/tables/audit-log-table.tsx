@@ -9,6 +9,7 @@ import {
 	useReactTable,
 } from '@tanstack/react-table';
 import { tsToDate } from '@/lib/utils';
+import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
 	Table,
@@ -87,6 +88,10 @@ const fmtDate = (value?: AuditLogEntry['CreatedOnUTC']) => {
 	return d ? d.toLocaleString() : '-';
 };
 
+const isAgentSignInFailed = (action: unknown) =>
+	action === ActionType.ActionAgentSignInFailed ||
+	action === 'ActionAgentSignInFailed';
+
 export const auditLogColumns: ColumnDef<AuditLogEntry>[] = [
 	{
 		accessorKey: 'CreatedOnUTC',
@@ -137,10 +142,35 @@ export const auditLogColumns: ColumnDef<AuditLogEntry>[] = [
 		accessorKey: 'Actor',
 		id: 'Actor',
 		header: 'Actor',
-		cell: ({ row }) =>
-			row.original.Actor?.DisplayName ||
-			row.original.Actor?.UserName ||
-			'-',
+		cell: ({ row }) => {
+			const actor = row.original.Actor;
+			const name = actor?.DisplayName || actor?.UserName || '-';
+			if (isAgentSignInFailed(row.original.Action)) {
+				return (
+					<div className='flex min-w-0 flex-col'>
+						<span className='truncate'>{actor?.UserName || '-'}</span>
+						<span className='text-muted-foreground text-xs'>
+							Login that was tried
+						</span>
+					</div>
+				);
+			}
+			if (!actor?.AgentClientID) return name;
+			return (
+				<div className='flex min-w-0 flex-col gap-1'>
+					<div className='flex items-center gap-2'>
+						<span className='truncate'>{name}</span>
+						<Badge variant='secondary'>AI agent</Badge>
+					</div>
+					<span
+						className='text-muted-foreground max-w-56 truncate text-xs'
+						title={actor.AgentClientID}
+					>
+						via {actor.AgentClientID}
+					</span>
+				</div>
+			);
+		},
 	},
 	{
 		accessorKey: 'Targets',

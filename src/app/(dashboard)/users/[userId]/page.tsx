@@ -2,8 +2,11 @@
 
 import {
 	adminDisableOtherTotp,
+	adminGetAgentConnections,
 	adminGetUser,
 	adminGetUserTotpDevices,
+	adminRevokeAgentConnection,
+	adminRevokeAllAgentConnections,
 } from '@/app/actions/auth';
 import type { UserNormalRecord } from '@inverted-tech/fragments/Authentication';
 import { UserTimeline } from '@/components/users/view-user/user-timeline';
@@ -11,6 +14,7 @@ import { UserDetails } from '@/components/users/view-user/user-details';
 import { UserHeaderCard } from '@/components/users/view-user/user-header';
 import { UserSubscriptions } from '@/components/users/view-user/user-subscriptions';
 import { UserTotpDevices } from '@/components/users/view-user/user-totp-devices';
+import { UserAgentConnections } from '@/components/users/view-user/user-agent-connections';
 import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { grantRolesToUser, enableUser, disableUser } from '@/app/actions/auth';
@@ -27,6 +31,7 @@ import {
 	ReconcileOtherSubscription,
 } from '@/app/actions/payment';
 import { getSession } from '@/lib/cookies';
+import { isApiError } from '@/lib/apiError';
 import { requireRole } from '@/lib/rbac';
 import {
 	isMemberManagerOrHigher,
@@ -55,6 +60,7 @@ export default async function ViewUserPage({
 	const canEditProfile = isMemberManagerOrHigher(sessionRoles);
 	const canToggleUser = isAdminOrHigher(sessionRoles);
 	const canViewTotp = isAdminOrHigher(sessionRoles);
+	const canManageAgents = isAdminOrHigher(sessionRoles);
 	const { userId } = await params;
 	const subs = canViewSubscriptions
 		? await getSubscriptionsForUser(userId)
@@ -110,6 +116,9 @@ export default async function ViewUserPage({
 		'',
 	);
 	const totpDevices = (await adminGetUserTotpDevices(userId)).Devices ?? [];
+	const agentConnections = canManageAgents
+		? ((await adminGetAgentConnections(userId)).Connections ?? [])
+		: [];
 	const userRoles = pick<string[]>(user, ['Private.Roles', 'Roles'], []) ?? [];
 	async function grantRolesAction(formData: FormData) {
 		'use server';
@@ -159,6 +168,32 @@ export default async function ViewUserPage({
 			}),
 		);
 		revalidatePath(`/users/${id}`);
+	}
+
+	async function revokeAgentAction(connectionId: string) {
+		'use server';
+		const res = await adminRevokeAgentConnection(id, connectionId);
+		if (isApiError(res?.Error)) {
+			return {
+				ok: false,
+				message: res.Error?.Message || 'Failed to revoke agent',
+			};
+		}
+		revalidatePath(`/users/${id}`);
+		return { ok: true };
+	}
+
+	async function revokeAllAgentsAction() {
+		'use server';
+		const res = await adminRevokeAllAgentConnections(id);
+		if (isApiError(res?.Error)) {
+			return {
+				ok: false,
+				message: res.Error?.Message || 'Failed to revoke agents',
+			};
+		}
+		revalidatePath(`/users/${id}`);
+		return { ok: true };
 	}
 
 	async function cancelSubscriptionAction(formData: FormData) {
@@ -232,6 +267,15 @@ export default async function ViewUserPage({
 						totpDevices={totpDevices}
 						disableTotpAction={disableTotpAction}
 						canViewTotp={canViewTotp}
+					/>
+				</div>
+			) : null}
+			{canManageAgents ? (
+				<div className="mb-4">
+					<UserAgentConnections
+						connections={agentConnections}
+						revokeAction={revokeAgentAction}
+						revokeAllAction={revokeAllAgentsAction}
 					/>
 				</div>
 			) : null}

@@ -32,6 +32,11 @@ const sections = [
 		href: '/settings/content',
 		desc: 'Define publishing options, categories, and permissions.',
 	},
+	{
+		title: 'MCP Settings',
+		href: '/settings/mcp',
+		desc: 'Control how AI apps connect and what agents can do.',
+	},
 	// {
 	// 	title: 'Notifications (future)',
 	// 	href: '/settings/notifications',

@@ -3,7 +3,9 @@
 import {
 	IconDotsVertical,
 	IconLogout,
+	IconRobot,
 } from '@tabler/icons-react';
+import Link from 'next/link';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -22,6 +24,11 @@ import {
 	useSidebar,
 } from '@/components/ui/sidebar';
 import { logoutAction } from '@/app/actions/auth';
+import { useUser } from '@/components/context/user-context';
+import {
+	isCommentModeratorOrHigher,
+	isWriterOrHigher,
+} from '@/lib/roleHelpers';
 
 export function NavUser({
 	user,
@@ -33,6 +40,9 @@ export function NavUser({
 	};
 }) {
 	const { isMobile } = useSidebar();
+	const roles = useUser()?.roles ?? [];
+	const canConnectAgents =
+		isWriterOrHigher(roles) || isCommentModeratorOrHigher(roles);
 
 	return (
 		<SidebarMenu>
@@ -98,6 +108,17 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator /> */}
+						{canConnectAgents ? (
+							<>
+								<DropdownMenuItem asChild>
+									<Link href="/account/agents">
+										<IconRobot />
+										Connected agents
+									</Link>
+								</DropdownMenuItem>
+								<DropdownMenuSeparator />
+							</>
+						) : null}
 						<DropdownMenuItem
 							onClick={async () => {
 								await logoutAction();

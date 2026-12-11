@@ -49,7 +49,16 @@ import {
 	ModifyMerchOwnerSettingsResponseSchema,
 	GetPublicDataResponseSchema,
 	GetPublicDataResponse,
+	ModifyMCPPrivateDataRequest,
+	ModifyMCPPrivateDataRequestSchema,
+	ModifyMCPPrivateDataResponse,
+	ModifyMCPPrivateDataResponseSchema,
+	ModifyMCPOwnerDataRequest,
+	ModifyMCPOwnerDataRequestSchema,
+	ModifyMCPOwnerDataResponse,
+	ModifyMCPOwnerDataResponseSchema,
 } from '@inverted-tech/fragments/Settings';
+import { apiClient } from '@/lib/apiBase';
 
 const ADMIN_SETTINGS_TAG = 'admin-settings';
 const API_BASE_URL = process.env.API_BASE_URL!;
@@ -584,6 +593,80 @@ export async function modifyEventsOwnerSettings(
 		return body;
 	} catch (error) {
 		return create(ModifyEventOwnerSettingsResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function modifyMcpPrivateSettings(
+	req: ModifyMCPPrivateDataRequest,
+) {
+	try {
+		const msg = create(ModifyMCPPrivateDataRequestSchema, req as any);
+		const res = await fetch(apiClient.endpoints.settings.saveMcpPrivate, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: toJsonString(ModifyMCPPrivateDataRequestSchema, msg),
+		});
+
+		if (!res) {
+			return create(ModifyMCPPrivateDataResponseSchema, {
+				Error: create(APIErrorSchema, {
+					Message: 'Unknown Error',
+					Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+				}),
+			});
+		}
+
+		const body: ModifyMCPPrivateDataResponse = await res.json();
+		revalidateTag(ADMIN_SETTINGS_TAG);
+		revalidatePath('/settings/mcp');
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(ModifyMCPPrivateDataResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function modifyMcpOwnerSettings(req: ModifyMCPOwnerDataRequest) {
+	try {
+		const msg = create(ModifyMCPOwnerDataRequestSchema, req as any);
+		const res = await fetch(apiClient.endpoints.settings.saveMcpOwner, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: toJsonString(ModifyMCPOwnerDataRequestSchema, msg),
+		});
+
+		if (!res) {
+			return create(ModifyMCPOwnerDataResponseSchema, {
+				Error: create(APIErrorSchema, {
+					Message: 'Unknown Error',
+					Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+				}),
+			});
+		}
+
+		const body: ModifyMCPOwnerDataResponse = await res.json();
+		revalidateTag(ADMIN_SETTINGS_TAG);
+		revalidatePath('/settings/mcp');
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(ModifyMCPOwnerDataResponseSchema, {
 			Error: create(APIErrorSchema, {
 				Message: 'Unknown Error',
 				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,

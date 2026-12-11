@@ -21,6 +21,7 @@ import {
 import {
 	Bell,
 	BookLockIcon,
+	Bot,
 	ListIcon,
 	BriefcaseBusiness,
 	CreditCard,
@@ -134,6 +135,11 @@ const data = {
 					title: 'Content Settings',
 					icon: FilesIcon,
 					url: '/settings/content',
+				},
+				{
+					title: 'MCP Settings',
+					icon: Bot,
+					url: '/settings/mcp',
 				},
 				{
 					title: 'Bulk Payment Actions',

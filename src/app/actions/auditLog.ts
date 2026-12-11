@@ -1,6 +1,7 @@
 'use server';
 import { authHeaders } from '@/lib/cookies';
 import { create } from '@bufbuild/protobuf';
+import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { APIErrorReason, APIErrorSchema } from '@inverted-tech/fragments';
 import {
 	SearchEntriesRequest,
@@ -17,6 +18,33 @@ export async function searchAuditLogEntries(req: SearchEntriesRequest) {
 		}
 		if (req.PageOffset != null) {
 			url.searchParams.set('PageOffset', String(req.PageOffset));
+		}
+		if (req.ActionPrefix) {
+			url.searchParams.set('ActionPrefix', req.ActionPrefix);
+		}
+		if (req.ActorUserID) {
+			url.searchParams.set('ActorUserID', req.ActorUserID);
+		}
+		if (req.TargetUserID) {
+			url.searchParams.set('TargetUserID', req.TargetUserID);
+		}
+		if (req.ResourceType) {
+			url.searchParams.set('ResourceType', req.ResourceType);
+		}
+		if (req.ResourceID) {
+			url.searchParams.set('ResourceID', req.ResourceID);
+		}
+		if (req.OccurredAfterUTC) {
+			url.searchParams.set(
+				'OccurredAfterUTC',
+				timestampDate(req.OccurredAfterUTC).toISOString(),
+			);
+		}
+		if (req.OccurredBeforeUTC) {
+			url.searchParams.set(
+				'OccurredBeforeUTC',
+				timestampDate(req.OccurredBeforeUTC).toISOString(),
+			);
 		}
 
 		const res = await apiClient.call<SearchEntriesResponse>(

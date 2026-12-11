@@ -47,6 +47,23 @@ import {
 	ModifyOtherUserAuthProvidersResponse,
 	ModifyOtherUserAuthProvidersResponseSchema,
 } from '@inverted-tech/fragments/Authentication';
+import {
+	DeleteOAuthClientResponse,
+	DeleteOAuthClientResponseSchema,
+	ListOAuthClientsResponse,
+	ListOAuthClientsResponseSchema,
+	ListOtherAgentConnectionsResponse,
+	ListOtherAgentConnectionsResponseSchema,
+	ListOwnAgentConnectionsResponse,
+	ListOwnAgentConnectionsResponseSchema,
+	RevokeAllOtherAgentConnectionsResponse,
+	RevokeAllOtherAgentConnectionsResponseSchema,
+	RevokeOtherAgentConnectionResponse,
+	RevokeOtherAgentConnectionResponseSchema,
+	RevokeOwnAgentConnectionResponse,
+	RevokeOwnAgentConnectionResponseSchema,
+} from '@inverted-tech/fragments/Authentication/OAuth';
+import { apiClient } from '@/lib/apiBase';
 import { toIso } from '@/lib/utils';
 import { APIErrorReason, APIErrorSchema } from '@inverted-tech/fragments';
 import {
@@ -488,6 +505,165 @@ export async function adminEditOtherAuthProviders(
 				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
 				Message: 'An Error Ocurred While Trying To Modify Other User',
 				Validation: [],
+			}),
+		});
+	}
+}
+
+export async function adminListOAuthClients() {
+	try {
+		const res = await fetch(apiClient.endpoints.auth.adminListOAuthClients, {
+			headers: { ...(await authHeaders()) },
+			cache: 'no-store',
+		});
+
+		const body: ListOAuthClientsResponse = await res.json();
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(ListOAuthClientsResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function adminDeleteOAuthClient(clientId: string) {
+	try {
+		const res = await fetch(apiClient.endpoints.auth.adminDeleteOAuthClient, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: JSON.stringify({ ClientID: clientId }),
+		});
+
+		const body: DeleteOAuthClientResponse = await res.json();
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(DeleteOAuthClientResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function adminGetAgentConnections(userId: string) {
+	try {
+		const res = await fetch(apiClient.endpoints.auth.adminGetAgentConnections(userId), {
+			headers: { ...(await authHeaders()) },
+			cache: 'no-store',
+		});
+
+		const body: ListOtherAgentConnectionsResponse = await res.json();
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(ListOtherAgentConnectionsResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function adminRevokeAgentConnection(
+	userId: string,
+	connectionId: string,
+) {
+	try {
+		const res = await fetch(apiClient.endpoints.auth.adminRevokeAgentConnection(userId, connectionId), {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: JSON.stringify({}),
+		});
+
+		const body: RevokeOtherAgentConnectionResponse = await res.json();
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(RevokeOtherAgentConnectionResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function adminRevokeAllAgentConnections(userId: string) {
+	try {
+		const res = await fetch(apiClient.endpoints.auth.adminRevokeAllAgentConnections(userId), {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: JSON.stringify({}),
+		});
+
+		const body: RevokeAllOtherAgentConnectionsResponse = await res.json();
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(RevokeAllOtherAgentConnectionsResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function getOwnAgentConnections() {
+	try {
+		const res = await fetch(apiClient.endpoints.auth.getOwnAgentConnections, {
+			headers: { ...(await authHeaders()) },
+			cache: 'no-store',
+		});
+
+		const body: ListOwnAgentConnectionsResponse = await res.json();
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(ListOwnAgentConnectionsResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function revokeOwnAgentConnection(connectionId: string) {
+	try {
+		const res = await fetch(apiClient.endpoints.auth.revokeOwnAgentConnection(connectionId), {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: JSON.stringify({}),
+		});
+
+		const body: RevokeOwnAgentConnectionResponse = await res.json();
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(RevokeOwnAgentConnectionResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
 			}),
 		});
 	}
