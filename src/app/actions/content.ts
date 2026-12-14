@@ -43,6 +43,7 @@ import {
 } from '@inverted-tech/fragments/Content';
 import { APIErrorReason, APIErrorSchema } from '@inverted-tech/fragments';
 import { authHeaders } from '@/lib/cookies';
+import { isApiError } from '@/lib/apiError';
 
 const API_BASE_URL = process.env.API_BASE_URL!;
 const API_BASE = `${API_BASE_URL}/cms/admin/content`;
@@ -708,15 +709,26 @@ export async function modifyContent(req: ModifyContentRequest) {
 			body: toJsonString(ModifyContentRequestSchema, req),
 		});
 
-		if (!res || !res.ok) {
-			console.log('not okay server action', res);
-			return create(ModifyContentResponseSchema, {});
-		}
+		// Error responses carry an APIError body (message + per-field validation
+		// issues), so pass it through instead of discarding it on a non-2xx.
+		const body = (await res
+			.json()
+			.catch(() => null)) as ModifyContentResponse | null;
+		if (body && (res.ok || isApiError((body as any).Error))) return body;
 
-		const body: ModifyContentResponse = await res.json();
-		return body;
+		return create(ModifyContentResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Reason: APIErrorReason.ERROR_REASON_PROVIDER_ERROR,
+				Message: `Server returned HTTP ${res.status}`,
+			}),
+		});
 	} catch (error) {
-		console.error(error);
-		return create(ModifyContentResponseSchema, {});
+		console.error('[modifyContent] error', error);
+		return create(ModifyContentResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Reason: APIErrorReason.ERROR_REASON_SERVICE_UNAVAILABLE,
+				Message: 'Could not reach the server',
+			}),
+		});
 	}
 }

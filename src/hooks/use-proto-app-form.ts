@@ -54,11 +54,6 @@ export function useProtoAppForm<TSchema, TValues extends Record<string, any>>({
 		defaultValues: resolvedDefaults as any,
 		validators: {
 			onSubmitAsync: async ({ value, formApi }) => {
-				// Debug: trace the submit pipeline
-				try {
-					// eslint-disable-next-line no-console
-					console.log('[useProtoAppForm] onSubmitAsync value', value);
-				} catch {}
 				if (disableValidation) {
 					// Skip proto validation entirely for this form
 					if (onSubmitAsync) {
@@ -66,13 +61,6 @@ export function useProtoAppForm<TSchema, TValues extends Record<string, any>>({
 							value: value as TValues,
 							formApi,
 						});
-						try {
-							// eslint-disable-next-line no-console
-							console.log(
-								'[useProtoAppForm] onSubmitAsync returned',
-								ret,
-							);
-						} catch {}
 						return ret;
 					}
 					return undefined;
@@ -83,23 +71,7 @@ export function useProtoAppForm<TSchema, TValues extends Record<string, any>>({
 					? normalizeBeforeValidate(value as TValues)
 					: (value as TValues);
 				const payload = create(schema as any, normalizedValue as any);
-				console.log('payload', payload);
-				try {
-					// eslint-disable-next-line no-console
-					console.log('[useProtoAppForm] payload created', payload);
-				} catch {}
 				const res = await validator.validate(schema as any, payload);
-				try {
-					// eslint-disable-next-line no-console
-					if (
-						!(
-							res?.kind === 'error' &&
-							onValidatorError === 'ignore'
-						)
-					) {
-						console.log('[useProtoAppForm] validator result', res);
-					}
-				} catch {}
 				// Start building a result we can merge manual checks into
 				let result: SubmitResult | undefined = undefined;
 				if (res.kind === 'invalid') {
@@ -140,21 +112,10 @@ export function useProtoAppForm<TSchema, TValues extends Record<string, any>>({
 					} else {
 						result = undefined;
 					}
-					try {
-						// eslint-disable-next-line no-console
-						console.log(
-							'[useProtoAppForm] mapped submit errors (after filter)',
-							result,
-						);
-					} catch {}
 				}
 				if (res.kind === 'error') {
 					const msg =
 						(res as any)?.error?.message ?? 'Validation error';
-					try {
-						// eslint-disable-next-line no-console
-						console.log('[useProtoAppForm] validator error', msg);
-					} catch {}
 					if (onValidatorError === 'ignore') {
 						// Proceed without blocking submission
 						return undefined;
@@ -201,13 +162,6 @@ export function useProtoAppForm<TSchema, TValues extends Record<string, any>>({
 						value: value as TValues,
 						formApi,
 					});
-					try {
-						// eslint-disable-next-line no-console
-						console.log(
-							'[useProtoAppForm] onSubmitAsync returned',
-							ret,
-						);
-					} catch {}
 					return ret;
 				}
 				return result;

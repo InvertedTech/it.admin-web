@@ -21,7 +21,11 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Separator } from '@/components/ui/separator';
 import { modifyContent } from '@/app/actions/content';
 import { useRouter } from 'next/navigation';
-import { isApiError } from '@/lib/apiError';
+import {
+	apiErrorToSubmitErrors,
+	isApiError,
+	mountedFieldNames,
+} from '@/lib/apiError';
 export function EditContentForm({
 	contentId,
 	initial,
@@ -149,66 +153,15 @@ export function EditContentForm({
 				nextValue.Private = privateNext;
 
 				const payload = create(ModifyContentRequestSchema, nextValue);
-				console.log('Payload', payload);
 				const res = await modifyContent(payload);
-				console.log('RES', res);
 				const err = (res as any)?.Error ?? (res as any)?.error;
 				if (isApiError(err)) {
-					const errorMessage =
-						err?.Message ??
-						err?.message ??
-						(err as any)?.Errors ??
-						(err as any)?.errors ??
-						(typeof err === 'string' ? err : undefined);
-					const fields: Record<string, string | string[]> = {};
-					const validation =
-						(err as any)?.Validation ?? (res as any)?.Validation;
-					const addFieldError = (key: string, msg: string) => {
-						if (!key) return;
-						if (!fields[key]) fields[key] = msg;
-						else
-							fields[key] = Array.isArray(fields[key])
-								? [...(fields[key] as string[]), msg]
-								: [fields[key] as string, msg];
-					};
-					if (Array.isArray(validation)) {
-						for (const v of validation) {
-							let key =
-								(v as any)?.field ??
-								(v as any)?.Field ??
-								(v as any)?.path ??
-								(v as any)?.Path ??
-								'';
-							if (!key && Array.isArray((v as any)?.field)) {
-								key = ((v as any)?.field as any[])
-									.map(
-										(p: any) =>
-											p?.name ?? p?.localName ?? p?.jsonName,
-									)
-									.filter(Boolean)
-									.join('.');
-							}
-							if (
-								!key &&
-								Array.isArray((v as any)?.fieldPath?.elements)
-							) {
-								key = ((v as any)?.fieldPath?.elements as any[])
-									.map((e: any) => e?.name)
-									.filter(Boolean)
-									.join('.');
-							}
-							const msg =
-								(v as any)?.message ??
-								(v as any)?.Message ??
-								'Invalid value';
-							addFieldError(key, msg);
-						}
-					}
-					formApi?.setErrorMap?.({
-						onSubmit: {
-							form: errorMessage || 'Failed to update content',
-							fields,
-						},
+					formApi.setErrorMap({
+						onSubmit: apiErrorToSubmitErrors(
+							err,
+							mountedFieldNames(formApi),
+							'Failed to update content',
+						),
 					});
 					return;
 				}
@@ -217,7 +170,10 @@ export function EditContentForm({
 				}
 			} catch (e) {
 				// eslint-disable-next-line no-console
-				console.error('[EditContentForm] failed to build payload', e);
+				console.error('[EditContentForm] failed to save', e);
+				formApi.setErrorMap({
+					onSubmit: { form: 'Failed to update content', fields: {} },
+				});
 			}
 		},
 	});
@@ -424,26 +380,6 @@ export function EditContentForm({
 
 						{/* Show any validation/submit errors */}
 						<form.SubmitErrors />
-
-						{/* Log debugging */}
-						<form.Subscribe selector={(s: any) => s?.submitErrors}>
-							{(se: any) => {
-								try {
-									// eslint-disable-next-line no-console
-									console.log('[EditContentForm] submitErrors', se);
-								} catch {}
-								return null;
-							}}
-						</form.Subscribe>
-						<form.Subscribe selector={(s: any) => s?.errors}>
-							{(e: any) => {
-								try {
-									// eslint-disable-next-line no-console
-									console.log('[EditContentForm] errors', e);
-								} catch {}
-								return null;
-							}}
-						</form.Subscribe>
 
 						<div className="flex items-center justify-end pt-2">
 							<form.CreateButton label="Save Changes" />

@@ -11,7 +11,11 @@ import {
 } from '@inverted-tech/fragments/Content';
 import { useProtoAppForm } from '@/hooks/use-proto-app-form';
 import { createContent } from '@/app/actions/content';
-import { isApiError } from '@/lib/apiError';
+import {
+	apiErrorToSubmitErrors,
+	isApiError,
+	mountedFieldNames,
+} from '@/lib/apiError';
 import ContentPublicDataFieldGroups from './groups/content/content-public-data-field-groups';
 import ContentDetailsFields from './groups/content/content-details-fields';
 import {
@@ -59,14 +63,12 @@ export function CreateContentWizard({ onDone }: { onDone?: () => void }) {
 			const res = await createContent(req);
 			const err = (res as any)?.Error ?? (res as any)?.error;
 			if (isApiError(err)) {
-				const errorMessage =
-					err?.Message ??
-					err?.message ??
-					err?.Errors ??
-					err?.errors ??
-					(typeof err === 'string' ? err : undefined);
 				formApi.setErrorMap({
-					onSubmit: { form: errorMessage || 'Failed to create content' },
+					onSubmit: apiErrorToSubmitErrors(
+						err,
+						mountedFieldNames(formApi),
+						'Failed to create content',
+					),
 				});
 				return;
 			}

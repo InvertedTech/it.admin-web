@@ -14,7 +14,11 @@ import ContentPublicDataFieldGroups from './groups/content/content-public-data-f
 import ContentDetailsFields from './groups/content/content-details-fields';
 import { FormCard } from './form-card';
 import { createContent } from '@/app/actions/content';
-import { isApiError } from '@/lib/apiError';
+import {
+	apiErrorToSubmitErrors,
+	isApiError,
+	mountedFieldNames,
+} from '@/lib/apiError';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
@@ -61,14 +65,12 @@ export function CreateContentForm() {
 			const res = await createContent(req);
 			const err = (res as any)?.Error ?? (res as any)?.error;
 			if (isApiError(err)) {
-				const errorMessage =
-					err?.Message ??
-					err?.message ??
-					err?.Errors ??
-					err?.errors ??
-					(typeof err === 'string' ? err : undefined);
 				formApi.setErrorMap({
-					onSubmit: { form: errorMessage || 'Failed to create content' },
+					onSubmit: apiErrorToSubmitErrors(
+						err,
+						mountedFieldNames(formApi),
+						'Failed to create content',
+					),
 				});
 				return;
 			}
@@ -308,35 +310,6 @@ export function CreateContentForm() {
 
 							{/* Show any validation/submit errors */}
 							<form.SubmitErrors />
-							{
-								// Debug subscriptions to verify submitErrors and errors
-							}
-							<form.Subscribe
-								selector={(s: any) => s?.submitErrors}
-							>
-								{(se: any) => {
-									try {
-										// eslint-disable-next-line no-console
-										console.log(
-											'[CreateContentForm] submitErrors',
-											se,
-										);
-									} catch {}
-									return null;
-								}}
-							</form.Subscribe>
-							<form.Subscribe selector={(s: any) => s?.errors}>
-								{(e: any) => {
-									try {
-										// eslint-disable-next-line no-console
-										console.log(
-											'[CreateContentForm] errors',
-											e,
-										);
-									} catch {}
-									return null;
-								}}
-							</form.Subscribe>
 
 							<div className='flex items-center justify-end pt-2'>
 								<form.CreateButton label='Create' />
