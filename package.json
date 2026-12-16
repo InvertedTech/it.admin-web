@@ -6,7 +6,10 @@
 		"dev": "next dev --turbopack -p 3001",
 		"build": "next build --turbopack",
 		"start": "next start -p 3001",
-		"lint": "tsc --noEmit"
+		"lint": "tsc --noEmit",
+		"fragments:local": "node scripts/fragments-link.mjs local",
+		"fragments:npm": "node scripts/fragments-link.mjs npm",
+		"fragments:status": "node scripts/fragments-link.mjs status"
 	},
 	"dependencies": {
 		"@bufbuild/protobuf": "^2.10.0",
