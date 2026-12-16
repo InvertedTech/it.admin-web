@@ -47,6 +47,12 @@ import {
 	ModifyMerchOwnerSettingsRequest,
 	ModifyMerchOwnerSettingsRequestSchema,
 	ModifyMerchOwnerSettingsResponseSchema,
+	ModifyDiscordPublicSettingsRequest,
+	ModifyDiscordPublicSettingsRequestSchema,
+	ModifyDiscordPublicSettingsResponseSchema,
+	ModifyDiscordOwnerSettingsRequest,
+	ModifyDiscordOwnerSettingsRequestSchema,
+	ModifyDiscordOwnerSettingsResponseSchema,
 	GetPublicDataResponseSchema,
 	GetPublicDataResponse,
 	ModifyMCPPrivateDataRequest,
@@ -667,6 +673,84 @@ export async function modifyMcpOwnerSettings(req: ModifyMCPOwnerDataRequest) {
 	} catch (error) {
 		console.error(error);
 		return create(ModifyMCPOwnerDataResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function modifyDiscordPublicSettings(
+	req: ModifyDiscordPublicSettingsRequest,
+) {
+	try {
+		const url = `${API_BASE_URL}/settings/discord/public`;
+		const msg = create(ModifyDiscordPublicSettingsRequestSchema, req as any);
+		const res = await fetch(url, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: toJsonString(ModifyDiscordPublicSettingsRequestSchema, msg),
+		});
+
+		if (!res) {
+			return create(ModifyDiscordPublicSettingsResponseSchema, {
+				Error: create(APIErrorSchema, {
+					Message: 'Unknown Error',
+					Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+				}),
+			});
+		}
+
+		const body = await res.json();
+		revalidateTag(ADMIN_SETTINGS_TAG);
+		revalidatePath('/settings/discord');
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(ModifyDiscordPublicSettingsResponseSchema, {
+			Error: create(APIErrorSchema, {
+				Message: 'Unknown Error',
+				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+			}),
+		});
+	}
+}
+
+export async function modifyDiscordOwnerSettings(
+	req: ModifyDiscordOwnerSettingsRequest,
+) {
+	try {
+		const url = `${API_BASE_URL}/settings/discord/owner`;
+		const msg = create(ModifyDiscordOwnerSettingsRequestSchema, req as any);
+		const res = await fetch(url, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(await authHeaders()),
+			},
+			body: toJsonString(ModifyDiscordOwnerSettingsRequestSchema, msg),
+		});
+
+		if (!res) {
+			return create(ModifyDiscordOwnerSettingsResponseSchema, {
+				Error: create(APIErrorSchema, {
+					Message: 'Unknown Error',
+					Reason: APIErrorReason.ERROR_REASON_UNKNOWN,
+				}),
+			});
+		}
+
+		const body = await res.json();
+		revalidateTag(ADMIN_SETTINGS_TAG);
+		revalidatePath('/settings/discord');
+		return body;
+	} catch (error) {
+		console.error(error);
+		return create(ModifyDiscordOwnerSettingsResponseSchema, {
 			Error: create(APIErrorSchema, {
 				Message: 'Unknown Error',
 				Reason: APIErrorReason.ERROR_REASON_UNKNOWN,

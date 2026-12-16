@@ -28,6 +28,7 @@ import {
 	FileText,
 	FilesIcon,
 	Images,
+	Link2,
 	MessageSquare,
 	Palette,
 	PlusSquare,
@@ -142,6 +143,11 @@ const data = {
 					url: '/settings/mcp',
 				},
 				{
+					title: 'Discord Settings',
+					icon: Link2,
+					url: '/settings/discord',
+				},
+				{
 					title: 'Bulk Payment Actions',
 					icon: CreditCard,
 					url: '/settings/bulk-actions',
@@ -150,6 +156,11 @@ const data = {
 					title: 'Bulk Merch Actions',
 					icon: ShoppingBag,
 					url: '/settings/merch-bulk-actions',
+				},
+				{
+					title: 'Bulk Discord Actions',
+					icon: Link2,
+					url: '/settings/discord-bulk-actions',
 				},
 			],
 		},

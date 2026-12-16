@@ -15,6 +15,12 @@ import { UserHeaderCard } from '@/components/users/view-user/user-header';
 import { UserSubscriptions } from '@/components/users/view-user/user-subscriptions';
 import { UserTotpDevices } from '@/components/users/view-user/user-totp-devices';
 import { UserAgentConnections } from '@/components/users/view-user/user-agent-connections';
+import { UserDiscordConnection } from '@/components/users/view-user/user-discord-connection';
+import {
+	AdminGetDiscordConnection,
+	AdminPushDiscordTier,
+	AdminUnlinkDiscord,
+} from '@/app/actions/discord';
 import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { grantRolesToUser, enableUser, disableUser } from '@/app/actions/auth';
@@ -61,6 +67,7 @@ export default async function ViewUserPage({
 	const canToggleUser = isAdminOrHigher(sessionRoles);
 	const canViewTotp = isAdminOrHigher(sessionRoles);
 	const canManageAgents = isAdminOrHigher(sessionRoles);
+	const canManageDiscord = isAdminOrHigher(sessionRoles);
 	const { userId } = await params;
 	const subs = canViewSubscriptions
 		? await getSubscriptionsForUser(userId)
@@ -119,6 +126,9 @@ export default async function ViewUserPage({
 	const agentConnections = canManageAgents
 		? ((await adminGetAgentConnections(userId)).Connections ?? [])
 		: [];
+	const discord = canManageDiscord
+		? await AdminGetDiscordConnection(userId)
+		: undefined;
 	const userRoles = pick<string[]>(user, ['Private.Roles', 'Roles'], []) ?? [];
 	async function grantRolesAction(formData: FormData) {
 		'use server';
@@ -190,6 +200,32 @@ export default async function ViewUserPage({
 			return {
 				ok: false,
 				message: res.Error?.Message || 'Failed to revoke agents',
+			};
+		}
+		revalidatePath(`/users/${id}`);
+		return { ok: true };
+	}
+
+	async function pushDiscordTierAction() {
+		'use server';
+		const res = await AdminPushDiscordTier(id);
+		if (isApiError(res?.Error)) {
+			return {
+				ok: false,
+				message: res.Error?.Message || 'Failed to push tier',
+			};
+		}
+		revalidatePath(`/users/${id}`);
+		return { ok: true, message: `Pushed tier $${res?.Tier ?? 0}/month` };
+	}
+
+	async function unlinkDiscordAction() {
+		'use server';
+		const res = await AdminUnlinkDiscord(id);
+		if (isApiError(res?.Error)) {
+			return {
+				ok: false,
+				message: res.Error?.Message || 'Failed to unlink Discord',
 			};
 		}
 		revalidatePath(`/users/${id}`);
@@ -276,6 +312,21 @@ export default async function ViewUserPage({
 						connections={agentConnections}
 						revokeAction={revokeAgentAction}
 						revokeAllAction={revokeAllAgentsAction}
+					/>
+				</div>
+			) : null}
+			{canManageDiscord ? (
+				<div className="mb-4">
+					<UserDiscordConnection
+						status={discord?.Status}
+						record={discord?.Record}
+						errorMessage={
+							isApiError(discord?.Error)
+								? discord?.Error?.Message || 'Could not load Discord connection'
+								: undefined
+						}
+						pushTierAction={pushDiscordTierAction}
+						unlinkAction={unlinkDiscordAction}
 					/>
 				</div>
 			) : null}
