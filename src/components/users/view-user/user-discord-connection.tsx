@@ -162,6 +162,11 @@ export function UserDiscordConnection({
 								{record.PushedOnUTC ? `$${record.PushedTier}/month` : 'Not pushed yet'}
 							</Detail>
 							<Detail label='Last pushed'>{fmtDateTime(record.PushedOnUTC)}</Detail>
+							<Detail label='Member since (pushed)'>
+								{record.PushedMemberSinceUTC
+									? fmtDateTime(record.PushedMemberSinceUTC)
+									: 'No ongoing membership'}
+							</Detail>
 							<Detail label='Token expires'>
 								{fmtDateTime(record.TokenExpiresOnUTC)}
 								{tokenExpired ? ' (refreshes on next push)' : ''}
